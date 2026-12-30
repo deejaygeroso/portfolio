@@ -35,8 +35,10 @@ import { IProject } from '@/interfaces';
 import {
   AnimatePresence,
   MotionValue,
+  animate,
   motion,
   useInView,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
   useTransform,
@@ -236,6 +238,41 @@ function Word({
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 
+/** Renders the final number on the server, then counts up from zero the first time it is seen. */
+function CountUp({ to, delay }: { to: number; delay: number }): JSX.Element {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 1 });
+  const count = useMotionValue(to);
+  const rounded = useTransform(count, value => Math.round(value));
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!inView) {
+      count.set(0);
+      return;
+    }
+    const controls = animate(count, to, { duration: 1.8, delay, ease: [0.2, 0.6, 0.3, 1] });
+    return () => controls.stop();
+  }, [count, delay, inView, to]);
+
+  return (
+    <>
+      <span
+        ref={ref}
+        aria-hidden='true'>
+        <motion.span>{rounded}</motion.span>+
+      </span>
+      <span className={s.srOnly}>{to}+</span>
+    </>
+  );
+}
+
+const facts = [
+  { label: 'Years of experience', value: 10 },
+  { label: 'Projects shipped', value: 10 },
+  { label: 'Industries served', value: 5 },
+];
+
 function Statement(): JSX.Element {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.35', 'end end'] });
@@ -261,18 +298,17 @@ function Statement(): JSX.Element {
         </h2>
       </section>
       <dl className={s.facts}>
-        <div>
-          <dt>Years of experience</dt>
-          <dd>10+</dd>
-        </div>
-        <div>
-          <dt>Projects shipped</dt>
-          <dd>10+</dd>
-        </div>
-        <div>
-          <dt>Industries served</dt>
-          <dd>5+</dd>
-        </div>
+        {facts.map(({ label, value }, i) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              <CountUp
+                to={value}
+                delay={i * 0.2}
+              />
+            </dd>
+          </div>
+        ))}
       </dl>
     </>
   );
