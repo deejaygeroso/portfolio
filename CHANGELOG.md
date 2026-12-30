@@ -1,5 +1,15 @@
 # portfolio
 
+## 4.0.0
+
+### Major Changes
+
+- Redesign the site as an Apple-style scroll story with Motion
+- Feature Medirecords, Performativ, Clinic To Cloud and Adally, and list the other projects with image previews
+- Show testimonials as an auto-sliding carousel
+- Replace the theme options with light and dark, following the operating system by default
+- Remove the bottom navigation, scroll to top button and tech stack list
+
 ## 3.5.0
 
 ### Minor Changes

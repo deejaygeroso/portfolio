@@ -1,0 +1,545 @@
+.page {
+  --bg: #fff;
+  --ink: #1d1d1f;
+  --soft: #6e6e73;
+  --line: #d2d2d7;
+  --accent: #0066cc;
+  --nav: rgb(255 255 255 / 0.78);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 19px;
+  line-height: 1.45;
+}
+:global([data-theme^='dark']) .page {
+  --bg: #000;
+  --ink: #f5f5f7;
+  --soft: #a1a1a6;
+  --line: #424245;
+  --accent: #2997ff;
+  --nav: rgb(0 0 0 / 0.72);
+}
+.page h1,
+.page h2,
+.page h3,
+.page p,
+.page ul,
+.page dl,
+.page dd,
+.page figure,
+.page blockquote {
+  margin: 0;
+  padding: 0;
+}
+.page ul {
+  list-style: none;
+}
+.page h1,
+.page h2,
+.page h3 {
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.page button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.page :focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.nav {
+  align-items: center;
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  background: var(--nav);
+  display: flex;
+  font-size: 14px;
+  height: 48px;
+  justify-content: space-between;
+  left: 0;
+  padding: 0 max(22px, calc(50vw - 510px));
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 10;
+}
+.navOnDark {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: transparent;
+  color: #fff;
+}
+.nav > a {
+  font-weight: 600;
+}
+.nav nav {
+  align-items: center;
+  display: flex;
+  gap: 28px;
+}
+.nav button {
+  display: grid;
+  height: 32px;
+  place-items: center;
+  width: 32px;
+}
+
+/* The original dark hero, in both light and dark mode. */
+.hero {
+  background: #171a1c;
+  height: 160vh;
+}
+.heroStage {
+  align-items: center;
+  background:
+    linear-gradient(rgb(23 26 28 / 0.95), rgb(23 26 28 / 0.95)),
+    url('/main-wallpaper.webp') center / cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  height: 100vh;
+  justify-content: center;
+  overflow: hidden;
+  padding: 48px 22px 0;
+  position: sticky;
+  top: 0;
+}
+.heroText {
+  color: #d2f5ff;
+  text-align: center;
+}
+.page .heroText h1,
+.page .heroText p {
+  font-size: clamp(24px, 3.4vw, 48px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.17;
+  min-height: 1.17em;
+}
+.page .heroText p {
+  margin: 8px 0 32px;
+}
+.heroText h1 span {
+  color: #e31b6d;
+}
+.portrait {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  position: relative;
+  width: clamp(150px, 17.4vw, 250px);
+}
+.portrait img {
+  object-fit: cover;
+}
+
+.statement {
+  height: 210vh;
+  margin: 0 auto;
+  max-width: 1020px;
+  padding: 0 22px clamp(64px, 7vw, 104px);
+}
+.statement h2 {
+  font-size: clamp(34px, 5.4vw, 72px);
+  letter-spacing: -0.032em;
+  position: sticky;
+  text-wrap: pretty;
+  top: 26vh;
+}
+.facts {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 auto !important;
+  max-width: 1020px;
+  padding: 0 22px 20vh !important;
+}
+.facts div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.facts dd {
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.srOnly {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+.facts dt {
+  color: var(--soft);
+}
+
+.feature {
+  background: var(--tint-light);
+  height: 240vh;
+}
+:global([data-theme^='dark']) .feature {
+  background: var(--tint-dark);
+}
+.featureStage {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;
+  height: 100vh;
+  justify-content: center;
+  overflow: hidden;
+  padding: 48px 22px 0;
+  position: sticky;
+  top: 0;
+}
+.featureText {
+  text-align: center;
+}
+.featureText h3 {
+  font-size: clamp(36px, 5vw, 64px);
+}
+.featureText p {
+  font-size: clamp(19px, 1.7vw, 24px);
+  margin: 10px auto 0;
+  max-width: 34em;
+  text-wrap: balance;
+}
+.frame {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.22);
+  flex: none;
+  overflow: hidden;
+  width: min(1080px, 88vw, 104vh);
+}
+.frameBar {
+  background: #ececee;
+  display: flex;
+  gap: 7px;
+  padding: 10px 14px;
+}
+.frameBar i {
+  background: #c4c4c8;
+  border-radius: 50%;
+  height: 10px;
+  width: 10px;
+}
+.shot {
+  overflow: hidden;
+}
+.shot img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  gap: 24px;
+}
+.featureText .actions {
+  justify-content: center;
+  margin-top: 10px;
+}
+.page .actions button {
+  color: var(--accent);
+  min-height: 44px;
+}
+.page .featureText .actions button {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.page .actions button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.more {
+  margin: 0 auto;
+  max-width: 1020px;
+  padding: 18vh 22px 0;
+}
+.more h2 {
+  font-size: clamp(36px, 5vw, 64px);
+  margin-bottom: 40px;
+}
+.more li {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding: 20px 0;
+}
+.more h3 {
+  font-size: 24px;
+}
+.more p {
+  color: var(--soft);
+  margin-top: 4px;
+}
+
+.moreText {
+  flex: 1;
+}
+.page .thumb {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: zoom-in;
+  flex: none;
+  height: 100px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 160px;
+}
+.thumb img {
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.thumb:hover img {
+  transform: scale(1.06);
+}
+
+/* The dialog renders outside .page, so it carries its own colours. */
+.previewBackdrop.previewBackdrop {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  background: rgb(0 0 0 / 0.82);
+}
+.preview.preview {
+  background: none;
+  color: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  margin: 20px;
+  max-height: calc(100dvh - 40px);
+  max-width: min(1120px, calc(100vw - 40px));
+}
+.preview img {
+  border-radius: 14px;
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-height: 72dvh;
+  max-width: 100%;
+  width: auto;
+}
+.previewCaption {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding-top: 20px;
+}
+.previewCaption p {
+  color: #a1a1a6;
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 60ch;
+}
+.previewCaption strong {
+  color: #f5f5f7;
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+}
+.previewCaption button {
+  background: rgb(255 255 255 / 0.16);
+  border: 0;
+  border-radius: 980px;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  min-height: 44px;
+  padding: 0 20px;
+}
+.previewCaption button:focus-visible {
+  outline: 2px solid #2997ff;
+  outline-offset: 3px;
+}
+
+/* Full width, so quotes travel all the way off the screen edge. */
+.quotes {
+  overflow: hidden;
+  padding: 22vh max(22px, calc(50% - 488px));
+}
+.page .quotes h2 {
+  color: var(--soft);
+  font-size: 24px;
+  letter-spacing: -0.01em;
+}
+.quoteStage {
+  min-height: 400px;
+  padding-top: 28px;
+}
+.quotes blockquote {
+  font-size: clamp(28px, 4.2vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.14;
+  text-wrap: pretty;
+}
+.quotes figcaption {
+  align-items: center;
+  color: var(--soft);
+  display: flex;
+  gap: 16px;
+  margin-top: 36px;
+}
+.quotes figcaption img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.quotes strong {
+  color: var(--ink);
+  display: block;
+  font-weight: 600;
+}
+.quoteNav {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+.page .quoteNav button {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 26px;
+  height: 48px;
+  line-height: 1;
+  padding-bottom: 4px;
+  width: 48px;
+}
+.page .quoteNav .quotePause {
+  border-radius: 980px;
+  font-size: 16px;
+  padding: 0 20px;
+  width: 88px;
+}
+
+/* Same dark surface as the hero, in both light and dark mode. */
+.contact {
+  --accent: #2997ff;
+  align-items: center;
+  background: #171a1c;
+  color: #f5f5f7;
+  display: flex;
+  flex-direction: column;
+  padding: 18vh 22px 10vh;
+  text-align: center;
+}
+.contact h2 {
+  font-size: clamp(56px, 10vw, 136px);
+  letter-spacing: -0.045em;
+}
+.cta {
+  background: #0071e3;
+  border-radius: 980px;
+  color: #fff;
+  margin-top: 36px;
+  padding: 14px 28px;
+}
+.contact ul {
+  display: flex;
+  font-size: 36px;
+  gap: clamp(8px, 2vw, 28px);
+  justify-content: center;
+  margin-top: 12vh;
+}
+.contact li a {
+  display: grid;
+  height: 56px;
+  place-items: center;
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+  width: 56px;
+}
+.contact li a:hover {
+  color: var(--accent);
+  transform: translateY(-4px);
+}
+
+@media (max-width: 767px) {
+  .nav nav {
+    gap: 18px;
+  }
+  .facts {
+    grid-template-columns: 1fr;
+  }
+  .more li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .page .thumb {
+    height: 190px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+}
+
+/* Phones and reduced motion: nothing pins, everything is simply there. */
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .feature {
+    height: auto;
+  }
+  .featureStage {
+    height: auto;
+    padding: 96px 22px;
+    position: static;
+  }
+  .feature .featureText,
+  .feature .frame,
+  .feature .frameBar {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact li a:hover {
+    transform: none;
+  }
+  .thumb img {
+    transition: none;
+  }
+  .hero,
+  .statement {
+    height: auto;
+  }
+  .heroStage {
+    height: auto;
+    min-height: 100vh;
+    position: static;
+  }
+  .statement {
+    padding-bottom: 14vh;
+    padding-top: 14vh;
+  }
+  .statement h2 {
+    position: static;
+  }
+  .hero .heroText,
+  .hero .portrait,
+  .statement h2 span {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

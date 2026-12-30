@@ -1,50 +1,32 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Navigation - Desktop', () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
+const viewports = {
+  Desktop: { width: 1280, height: 800 },
+  Mobile: { width: 390, height: 844 },
+};
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+for (const [name, viewport] of Object.entries(viewports)) {
+  test.describe(`Navigation - ${name}`, () => {
+    test.use({ viewport });
+
+    test('links scroll to the correct sections', async ({ page }) => {
+      await page.goto('/');
+      const nav = page.getByRole('navigation', { name: 'Site navigation' });
+
+      await nav.getByRole('link', { name: 'About' }).click();
+      await expect(page.locator('#About')).toBeInViewport();
+
+      await nav.getByRole('link', { name: 'Work' }).click();
+      await expect(page.locator('#Projects')).toBeInViewport();
+
+      await nav.getByRole('link', { name: 'Contact' }).click();
+      await expect(page.locator('#Footer')).toBeInViewport();
+    });
+
+    test('page does not scroll sideways', async ({ page }) => {
+      await page.goto('/');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
   });
-
-  test('desktop navbar is visible', async ({ page }) => {
-    const navbar = page.getByRole('banner');
-    await expect(navbar).toBeVisible();
-  });
-
-  test('desktop navbar links scroll to correct sections', async ({ page }) => {
-    await page.getByRole('button', { name: 'About' }).click();
-    await expect(page.locator('#About')).toBeInViewport();
-
-    await page.getByRole('button', { name: 'Projects' }).click();
-    await expect(page.locator('#Projects')).toBeInViewport();
-
-    await page.getByRole('button', { name: 'Testimonials' }).click();
-    await expect(page.locator('#Testimonials')).toBeInViewport();
-
-    await page.getByRole('button', { name: 'Contact' }).click();
-    await expect(page.locator('#Footer')).toBeInViewport();
-  });
-});
-
-test.describe('Navigation - Mobile', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-  });
-
-  test('bottom nav is visible on mobile viewport', async ({ page }) => {
-    const bottomNav = page.getByRole('navigation', { name: 'Site navigation' });
-    await expect(bottomNav).toBeVisible();
-  });
-
-  test('bottom nav items scroll to correct sections on mobile', async ({ page }) => {
-    const bottomNav = page.getByRole('navigation', { name: 'Site navigation' });
-    await bottomNav.getByRole('button', { name: 'About' }).click();
-    await expect(page.locator('#About')).toBeInViewport();
-
-    await bottomNav.getByRole('button', { name: 'Projects' }).click();
-    await expect(page.locator('#Projects')).toBeInViewport();
-  });
-});
+}

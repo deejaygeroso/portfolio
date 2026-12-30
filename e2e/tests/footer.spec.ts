@@ -6,20 +6,16 @@ test.describe('Footer', () => {
     await page.locator('#Footer').scrollIntoViewIfNeeded();
   });
 
-  test('footer is visible', async ({ page }) => {
-    await expect(page.locator('#Footer')).toBeVisible();
+  test('contact heading and LinkedIn button are visible', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Let’s talk.' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Message me on LinkedIn' })).toBeVisible();
   });
 
-  test('"Contact Me" heading is visible', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Contact Me' })).toBeVisible();
-  });
-
-  test('social media links are present', async ({ page }) => {
-    const socialLinks = page.locator('footer a[target="_blank"]');
-    await expect(socialLinks.first()).toBeVisible();
-  });
-
-  test('footer shows copyright text', async ({ page }) => {
-    await expect(page.getByText(/Powered by NextJS/)).toBeVisible();
-  });
+  for (const name of ['Facebook', 'GitHub', 'Instagram', 'LinkedIn', 'X']) {
+    test(`${name} icon links to a profile`, async ({ page }) => {
+      const link = page.locator('#Footer').getByRole('link', { name, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', /deejaygeroso/);
+    });
+  }
 });

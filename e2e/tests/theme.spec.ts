@@ -1,32 +1,39 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('Theme Switcher', () => {
-  test.beforeEach(async ({ page }) => {
+test.describe('Theme', () => {
+  for (const [colorScheme, theme] of [
+    ['light', 'light'],
+    ['dark', 'dark-slate'],
+  ] as const) {
+    test(`follows an operating system set to ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    });
+  }
+
+  test('reacts when the operating system setting changes', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-  });
-
-  test('theme switcher button is visible', async ({ page }) => {
-    await expect(page.getByRole('button', { name: 'Switch theme' })).toBeVisible();
-  });
-
-  test('clicking theme switcher opens theme popover', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch theme' }).click();
-    await expect(page.getByText('Choose theme')).toBeVisible();
-  });
-
-  test('selecting "Dark Ocean" theme applies data-theme attribute', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch theme' }).click();
-    await page.getByRole('button', { name: 'Dark Ocean' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark-ocean');
-  });
-
-  test('switching back to "Light" theme applies data-theme attribute', async ({ page }) => {
-    await page.getByRole('button', { name: 'Switch theme' }).click();
-    await page.getByRole('button', { name: 'Dark Ocean' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark-ocean');
-
-    await page.getByRole('button', { name: 'Switch theme' }).click();
-    await page.getByRole('button', { name: 'Light' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark-slate');
+  });
+
+  test('toggle overrides the system, is remembered, and can be undone', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    const html = page.locator('html');
+    const toggle = page.getByRole('button', { name: 'Switch between light and dark' });
+
+    await toggle.click();
+    await expect(html).toHaveAttribute('data-theme', 'dark-slate');
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'dark-slate');
+
+    await toggle.click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(html).toHaveAttribute('data-theme', 'dark-slate');
   });
 });
