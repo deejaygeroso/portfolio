@@ -445,13 +445,24 @@
   padding: 14px 28px;
 }
 .contact ul {
-  color: var(--soft);
   display: flex;
-  flex-wrap: wrap;
-  font-size: 15px;
-  gap: 28px;
+  font-size: 36px;
+  gap: clamp(8px, 2vw, 28px);
   justify-content: center;
-  margin-top: 14vh;
+  margin-top: 12vh;
+}
+.contact li a {
+  display: grid;
+  height: 56px;
+  place-items: center;
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+  width: 56px;
+}
+.contact li a:hover {
+  color: var(--accent);
+  transform: translateY(-4px);
 }
 
 @media (max-width: 767px) {
@@ -491,6 +502,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .contact li a:hover {
+    transform: none;
+  }
   .thumb img {
     transition: none;
   }

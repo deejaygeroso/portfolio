@@ -3,6 +3,7 @@ import { CSSProperties, JSX, useEffect, useRef, useState, useSyncExternalStore }
 
 import Image, { StaticImageData } from 'next/image';
 
+import { Facebook, GitHub, Instagram, LinkedIn, X } from '@mui/icons-material';
 import { Dialog } from '@mui/material';
 
 import {
@@ -516,9 +517,16 @@ function Quotes(): JSX.Element {
   );
 }
 
+const socials: Record<string, { label: string; Icon: typeof GitHub }> = {
+  facebook: { label: 'Facebook', Icon: Facebook },
+  github: { label: 'GitHub', Icon: GitHub },
+  instagram: { label: 'Instagram', Icon: Instagram },
+  linkedin: { label: 'LinkedIn', Icon: LinkedIn },
+  twitter: { label: 'X', Icon: X },
+};
+
 export default function ScrollStory(): JSX.Element {
   const linkedIn = contacts.socialMedias.find(({ id }) => id === 'linkedin');
-  const others = contacts.socialMedias.filter(({ id }) => id !== 'linkedin');
   return (
     <div className={s.page}>
       <Nav />
@@ -564,16 +572,23 @@ export default function ScrollStory(): JSX.Element {
           Message me on LinkedIn
         </a>
         <ul>
-          {others.map(({ id, link }) => (
-            <li key={id}>
-              <a
-                href={link}
-                target='_blank'
-                rel='noopener noreferrer'>
-                {{ facebook: 'Facebook', github: 'GitHub', instagram: 'Instagram', twitter: 'X' }[id] ?? id}
-              </a>
-            </li>
-          ))}
+          {contacts.socialMedias.map(({ id, link }) => {
+            const social = socials[id];
+            if (!social) return null;
+            const { label, Icon } = social;
+            return (
+              <li key={id}>
+                <a
+                  href={link}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label={label}
+                  title={label}>
+                  <Icon fontSize='inherit' />
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </footer>
     </div>
