@@ -88,7 +88,7 @@ const features: Feature[] = [
 const moreWork: IProject[] = [databased, meegle, monitoring, helpbert, dejablog];
 
 const statement =
-  'I build web applications that scale, design systems that help teams move faster, and strong partnerships with the people who ship them.';
+  'I build scalable web applications and design systems that accelerate how teams ship, combining strong collaboration with AI orchestration to multiply their output.';
 
 // Verbatim excerpts from the existing testimonials.
 const quotes = [
