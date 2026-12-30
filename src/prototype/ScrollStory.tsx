@@ -140,7 +140,12 @@ const quotes = [
 ];
 
 function Nav(): JSX.Element {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme, systemTheme } = useTheme();
+  // Switching back to what the OS uses resumes following the OS, instead of pinning a choice forever.
+  const toggleTheme = (): void => {
+    const next = resolvedTheme?.startsWith('dark') ? 'light' : 'dark';
+    setTheme(next === systemTheme ? 'system' : next);
+  };
   const { scrollY } = useScroll();
   const [overHero, setOverHero] = useState(true);
   useMotionValueEvent(scrollY, 'change', () => {
@@ -157,7 +162,7 @@ function Nav(): JSX.Element {
         <button
           type='button'
           aria-label='Switch between light and dark'
-          onClick={(): void => setTheme(resolvedTheme?.startsWith('dark') ? 'light' : 'dark-slate')}>
+          onClick={toggleTheme}>
           <svg
             width='16'
             height='16'
