@@ -1,4 +1,3 @@
-/** Throwaway prototype of the Apple-style scroll redesign. Not production code. */
 import { CSSProperties, JSX, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import Image, { StaticImageData } from 'next/image';
@@ -372,10 +371,9 @@ function ProjectPreview({ project }: { project: IProject }): JSX.Element {
         open={open}
         onClose={close}
         maxWidth={false}
-        aria-label={`${project.name} preview`}
         slotProps={{
           backdrop: { className: s.previewBackdrop },
-          paper: { className: s.preview, elevation: 0 },
+          paper: { className: s.preview, elevation: 0, 'aria-label': `${project.name} preview` },
         }}>
         <Image
           src={photo}
@@ -406,9 +404,15 @@ function FeaturedProject({ project, photo, summary, tint, crop }: Feature): JSX.
   const textOpacity = useTransform(scrollYProgress, [0.48, 0.68], [0, 1]);
   const textY = useTransform(scrollYProgress, [0.48, 0.68], ['3vh', '0vh']);
 
+  // The buttons sit under the enlarged screenshot until it shrinks, so keyboard focus skips ahead to reveal them.
+  const revealText = (): void => {
+    if (scrollYProgress.get() < 0.68) ref.current?.scrollIntoView({ block: 'end' });
+  };
+
   return (
     <article
       ref={ref}
+      onFocus={revealText}
       className={s.feature}
       style={{ '--tint-light': tint[0], '--tint-dark': tint[1] } as CSSProperties}>
       <div className={s.featureStage}>
