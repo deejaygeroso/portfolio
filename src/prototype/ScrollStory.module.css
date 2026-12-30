@@ -285,6 +285,88 @@
   margin-top: 4px;
 }
 
+.moreText {
+  flex: 1;
+}
+.page .thumb {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: zoom-in;
+  flex: none;
+  height: 100px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  width: 160px;
+}
+.thumb img {
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.thumb:hover img {
+  transform: scale(1.06);
+}
+
+/* The dialog renders outside .page, so it carries its own colours. */
+.previewBackdrop.previewBackdrop {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  background: rgb(0 0 0 / 0.82);
+}
+.preview.preview {
+  background: none;
+  color: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  margin: 20px;
+  max-height: calc(100dvh - 40px);
+  max-width: min(1120px, calc(100vw - 40px));
+}
+.preview img {
+  border-radius: 14px;
+  display: block;
+  height: auto;
+  margin: 0 auto;
+  max-height: 72dvh;
+  max-width: 100%;
+  width: auto;
+}
+.previewCaption {
+  align-items: flex-start;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  padding-top: 20px;
+}
+.previewCaption p {
+  color: #a1a1a6;
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 60ch;
+}
+.previewCaption strong {
+  color: #f5f5f7;
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+}
+.previewCaption button {
+  background: rgb(255 255 255 / 0.16);
+  border: 0;
+  border-radius: 980px;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  min-height: 44px;
+  padding: 0 20px;
+}
+.previewCaption button:focus-visible {
+  outline: 2px solid #2997ff;
+  outline-offset: 3px;
+}
+
 .quotes {
   margin: 0 auto;
   max-width: 1020px;
@@ -378,6 +460,11 @@
     flex-direction: column;
     gap: 4px;
   }
+  .page .thumb {
+    height: 190px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
 }
 
 /* Phones and reduced motion: nothing pins, everything is simply there. */
@@ -398,6 +485,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .thumb img {
+    transition: none;
+  }
   .hero,
   .statement {
     height: auto;

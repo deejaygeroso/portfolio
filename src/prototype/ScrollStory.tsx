@@ -3,6 +3,8 @@ import { CSSProperties, JSX, useEffect, useRef, useState } from 'react';
 
 import Image, { StaticImageData } from 'next/image';
 
+import { Dialog } from '@mui/material';
+
 import { deejay960x960WebP, denmarkWebP, dustinWebP, saraJavanWebP } from '@/assets/images/webp';
 import ProjectRoleModal from '@/components/ProjectRoleModal';
 import TeamMembersModal from '@/components/TeamMembersModal';
@@ -272,6 +274,53 @@ function ProjectActions({ project }: { project: IProject }): JSX.Element {
   );
 }
 
+function ProjectPreview({ project }: { project: IProject }): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const photo = project.photos[0].webP;
+  const close = (): void => setOpen(false);
+  return (
+    <>
+      <button
+        type='button'
+        className={s.thumb}
+        aria-label={`Preview ${project.name}`}
+        aria-haspopup='dialog'
+        onClick={(): void => setOpen(true)}>
+        <Image
+          src={photo}
+          alt=''
+          fill
+        />
+      </button>
+      <Dialog
+        open={open}
+        onClose={close}
+        maxWidth={false}
+        aria-label={`${project.name} preview`}
+        slotProps={{
+          backdrop: { className: s.previewBackdrop },
+          paper: { className: s.preview, elevation: 0 },
+        }}>
+        <Image
+          src={photo}
+          alt={`${project.name} screenshot`}
+        />
+        <div className={s.previewCaption}>
+          <p>
+            <strong>{project.name}</strong>
+            {project.description}
+          </p>
+          <button
+            type='button'
+            onClick={close}>
+            Close
+          </button>
+        </div>
+      </Dialog>
+    </>
+  );
+}
+
 function FeaturedProject({ project, photo, summary, tint, crop }: Feature): JSX.Element {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
@@ -402,7 +451,8 @@ export default function ScrollStory(): JSX.Element {
             <ul>
               {moreWork.map(project => (
                 <li key={project.name}>
-                  <div>
+                  <ProjectPreview project={project} />
+                  <div className={s.moreText}>
                     <h3>{project.name}</h3>
                     <p>{project.position}</p>
                   </div>
