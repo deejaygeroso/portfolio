@@ -367,10 +367,10 @@
   outline-offset: 3px;
 }
 
+/* Full width, so quotes travel all the way off the screen edge. */
 .quotes {
-  margin: 0 auto;
-  max-width: 1020px;
-  padding: 22vh 22px;
+  overflow: hidden;
+  padding: 22vh max(22px, calc(50% - 488px));
 }
 .page .quotes h2 {
   color: var(--soft);
@@ -417,6 +417,12 @@
   line-height: 1;
   padding-bottom: 4px;
   width: 48px;
+}
+.page .quoteNav .quotePause {
+  border-radius: 980px;
+  font-size: 16px;
+  padding: 0 20px;
+  width: 88px;
 }
 
 .contact {

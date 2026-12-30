@@ -1,11 +1,19 @@
 /** Throwaway prototype of the Apple-style scroll redesign. Not production code. */
-import { CSSProperties, JSX, useEffect, useRef, useState } from 'react';
+import { CSSProperties, JSX, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import Image, { StaticImageData } from 'next/image';
 
 import { Dialog } from '@mui/material';
 
-import { deejay960x960WebP, denmarkWebP, dustinWebP, saraJavanWebP } from '@/assets/images/webp';
+import {
+  ameerKhalafMrWebP,
+  deejay960x960WebP,
+  denmarkWebP,
+  dustinWebP,
+  saraJavanWebP,
+  sylviaEspina250x250WebP,
+  tinaRaftopoulosMrWebP,
+} from '@/assets/images/webp';
 import ProjectRoleModal from '@/components/ProjectRoleModal';
 import TeamMembersModal from '@/components/TeamMembersModal';
 import ViewMyWorkButton from '@/components/ViewMyWorkButton';
@@ -23,7 +31,15 @@ import monitoring from '@/data/projects/monitoring';
 import performativ from '@/data/projects/performativ';
 import { IProject } from '@/interfaces';
 
-import { AnimatePresence, MotionValue, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
+import {
+  AnimatePresence,
+  MotionValue,
+  motion,
+  useInView,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import { useTheme } from 'next-themes';
 
 import s from './ScrollStory.module.css';
@@ -76,6 +92,24 @@ const statement =
 
 // Verbatim excerpts from the existing testimonials.
 const quotes = [
+  {
+    text: 'He consistently took ownership of complex work, mentored others, and raised the overall engineering standard of the team.',
+    name: 'Ameer Khalaf',
+    role: 'Frontend Tech Lead, Medirecords',
+    photo: ameerKhalafMrWebP,
+  },
+  {
+    text: 'He is a great contribution to the team, great to work with and a great developer.',
+    name: 'Tina Raftopoulos',
+    role: 'Product Owner, Medirecords',
+    photo: tinaRaftopoulosMrWebP,
+  },
+  {
+    text: "He's very knowledgeable and always ready to help every member of the team.",
+    name: 'Sylvia Espiña',
+    role: 'Software Quality Assurance Analyst, Medirecords',
+    photo: sylviaEspina250x250WebP,
+  },
   {
     text: 'He always takes his time to listen to ideas and requirements and help to come up with a practical solution in collaboration with the team.',
     name: 'Sara Javan',
@@ -371,37 +405,83 @@ function FeaturedProject({ project, photo, summary, tint, crop }: Feature): JSX.
   );
 }
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** Hydration-safe: matches the server (false) first, then the visitor's setting. */
+const usePrefersReducedMotion = (): boolean =>
+  useSyncExternalStore(
+    onChange => {
+      const query = window.matchMedia(REDUCED_MOTION);
+      query.addEventListener('change', onChange);
+      return () => query.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(REDUCED_MOTION).matches,
+    () => false,
+  );
+
+const QUOTE_INTERVAL_MS = 5000;
+
+/** `direction` is 1 when moving forward (out to the left, in from the right) and -1 when going back. */
+const slide = {
+  enter: (direction: number) => ({ x: `${direction * 100}vw` }),
+  center: { x: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] as const } },
+  exit: (direction: number) => ({
+    x: `${direction * -100}vw`,
+    transition: { duration: 0.4, ease: [0.6, 0, 0.9, 0.4] as const },
+  }),
+};
+const fade = { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } };
+
 function Quotes(): JSX.Element {
-  const [index, setIndex] = useState(0);
+  const ref = useRef<HTMLElement>(null);
+  const inView = useInView(ref, { amount: 0.4 });
+  const reducedMotion = usePrefersReducedMotion();
+  const [[index, direction], setPosition] = useState<[number, number]>([0, 1]);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const playing = inView && !paused && !held && !reducedMotion;
   const quote = quotes[index];
-  const move = (step: number): void => setIndex((index + step + quotes.length) % quotes.length);
+
+  const move = (step: number): void =>
+    setPosition(([current]) => [(current + step + quotes.length) % quotes.length, step]);
+
+  // Restarts on every change, so a manual step also gets its full five seconds.
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => move(1), QUOTE_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [playing, index]);
+
   return (
     <section
+      ref={ref}
       id='Testimonials'
       className={s.quotes}>
       <h2>From people I’ve worked with</h2>
       <div
         className={s.quoteStage}
-        aria-live='polite'>
+        aria-live={playing ? 'off' : 'polite'}
+        onPointerEnter={(event): void => setHeld(event.pointerType === 'mouse')}
+        onPointerLeave={(): void => setHeld(false)}>
         <AnimatePresence
           mode='wait'
-          initial={false}>
+          initial={false}
+          custom={direction}>
           <motion.figure
             key={quote.name}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}>
+            custom={direction}
+            variants={reducedMotion ? fade : slide}
+            initial='enter'
+            animate='center'
+            exit='exit'>
             <blockquote>“{quote.text}”</blockquote>
             <figcaption>
-              {quote.photo && (
-                <Image
-                  src={quote.photo}
-                  alt=''
-                  width={56}
-                  height={56}
-                />
-              )}
+              <Image
+                src={quote.photo}
+                alt=''
+                width={56}
+                height={56}
+              />
               <span>
                 <strong>{quote.name}</strong>
                 {quote.role}
@@ -423,6 +503,14 @@ function Quotes(): JSX.Element {
           onClick={(): void => move(1)}>
           ›
         </button>
+        {!reducedMotion && (
+          <button
+            type='button'
+            className={s.quotePause}
+            onClick={(): void => setPaused(!paused)}>
+            {paused ? 'Play' : 'Pause'}
+          </button>
+        )}
       </div>
     </section>
   );
