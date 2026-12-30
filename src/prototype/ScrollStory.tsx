@@ -1,11 +1,13 @@
 /** Throwaway prototype of the Apple-style scroll redesign. Not production code. */
-import { CSSProperties, JSX, useRef, useState } from 'react';
+import { CSSProperties, JSX, useEffect, useRef, useState } from 'react';
 
 import Image, { StaticImageData } from 'next/image';
 
 import { deejay960x960WebP, denmarkWebP, dustinWebP, saraJavanWebP } from '@/assets/images/webp';
 import ProjectRoleModal from '@/components/ProjectRoleModal';
 import TeamMembersModal from '@/components/TeamMembersModal';
+import ViewMyWorkButton from '@/components/ViewMyWorkButton';
+import executeTitleTypeAnimation from '@/components/WelcomeScreen/executeTitleTypeAnimation';
 import { contacts } from '@/data';
 import { personVanessaFaithAbordo } from '@/data/persons';
 import adally from '@/data/projects/adally';
@@ -13,12 +15,13 @@ import clinictocloud from '@/data/projects/clinictocloud';
 import databased from '@/data/projects/databased';
 import dejablog from '@/data/projects/dejablog';
 import helpbert from '@/data/projects/helpbert';
+import medirecords from '@/data/projects/medirecords';
 import meegle from '@/data/projects/meegle';
 import monitoring from '@/data/projects/monitoring';
 import performativ from '@/data/projects/performativ';
 import { IProject } from '@/interfaces';
 
-import { AnimatePresence, MotionValue, motion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, MotionValue, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { useTheme } from 'next-themes';
 
 import s from './ScrollStory.module.css';
@@ -33,6 +36,14 @@ interface Feature {
 }
 
 const features: Feature[] = [
+  {
+    project: medirecords,
+    photo: medirecords.photos[0].webP,
+    summary:
+      'Cloud practice and patient management for Australian healthcare. I work on its core frontend architecture.',
+    tint: ['#dcefe3', '#0c2b22'],
+    crop: { ratio: '3022 / 1654', shift: '0' },
+  },
   {
     project: performativ,
     photo: performativ.photos[0].webP,
@@ -91,8 +102,14 @@ const quotes = [
 
 function Nav(): JSX.Element {
   const { resolvedTheme, setTheme } = useTheme();
+  const { scrollY } = useScroll();
+  const [overHero, setOverHero] = useState(true);
+  useMotionValueEvent(scrollY, 'change', () => {
+    const hero = document.getElementById('MainPage');
+    setOverHero(!!hero && hero.getBoundingClientRect().bottom > 48);
+  });
   return (
-    <header className={s.nav}>
+    <header className={overHero ? `${s.nav} ${s.navOnDark}` : s.nav}>
       <a href='#MainPage'>Deejay Geroso</a>
       <nav aria-label='Site navigation'>
         <a href='#About'>About</a>
@@ -129,10 +146,14 @@ function Nav(): JSX.Element {
 function Hero(): JSX.Element {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const textOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
-  const textY = useTransform(scrollYProgress, [0, 0.55], ['0vh', '-8vh']);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.72]);
-  const y = useTransform(scrollYProgress, [0, 1], ['0vh', '-16vh']);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+  const textY = useTransform(scrollYProgress, [0, 0.45], ['0vh', '3vh']);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.7]);
+  const y = useTransform(scrollYProgress, [0.4, 1], ['0vh', '14vh']);
+
+  useEffect(() => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) executeTitleTypeAnimation();
+  }, []);
 
   return (
     <section
@@ -141,20 +162,24 @@ function Hero(): JSX.Element {
       className={s.hero}>
       <div className={s.heroStage}>
         <motion.div
-          className={s.heroText}
-          style={{ opacity: textOpacity, y: textY }}>
-          <h1>Deejay Geroso</h1>
-          <p>Frontend tech lead</p>
-        </motion.div>
-        <motion.div
           className={s.portrait}
           style={{ scale, y }}>
           <Image
+            id='profile-picture'
             src={deejay960x960WebP}
             alt='Deejay Geroso'
             priority
             fill
           />
+        </motion.div>
+        <motion.div
+          className={s.heroText}
+          style={{ opacity: textOpacity, y: textY }}>
+          <h1 id='title1'>
+            Hello, I&apos;m <span id='title1-author-name'>Deejay Geroso</span>
+          </h1>
+          <p id='title2'>I&apos;m a Software Engineer</p>
+          <ViewMyWorkButton />
         </motion.div>
       </div>
     </section>

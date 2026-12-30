@@ -71,6 +71,12 @@
   top: 0;
   z-index: 10;
 }
+.navOnDark {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: transparent;
+  color: #fff;
+}
 .nav > a {
   font-weight: 600;
 }
@@ -86,39 +92,51 @@
   width: 32px;
 }
 
+/* The original dark hero, in both light and dark mode. */
 .hero {
-  height: 170vh;
+  background: #171a1c;
+  height: 160vh;
 }
 .heroStage {
   align-items: center;
+  background:
+    linear-gradient(rgb(23 26 28 / 0.95), rgb(23 26 28 / 0.95)),
+    url('/main-wallpaper.webp') center / cover no-repeat;
   display: flex;
   flex-direction: column;
-  gap: 5vh;
+  gap: 32px;
   height: 100vh;
+  justify-content: center;
   overflow: hidden;
-  padding-top: calc(48px + 7vh);
+  padding: 48px 22px 0;
   position: sticky;
   top: 0;
 }
 .heroText {
+  color: #d2f5ff;
   text-align: center;
 }
-.heroText h1 {
-  font-size: clamp(48px, 9vw, 128px);
-  letter-spacing: -0.045em;
-  line-height: 1;
+.page .heroText h1,
+.page .heroText p {
+  font-size: clamp(24px, 3.4vw, 48px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.17;
+  min-height: 1.17em;
 }
-.heroText p {
-  color: var(--soft);
-  font-size: clamp(22px, 2.4vw, 34px);
-  margin-top: 14px;
+.page .heroText p {
+  margin: 8px 0 32px;
+}
+.heroText h1 span {
+  color: #e31b6d;
 }
 .portrait {
   aspect-ratio: 1;
-  border-radius: 36px;
-  height: min(56vh, 86vw);
+  border-radius: 50%;
+  flex: none;
   overflow: hidden;
   position: relative;
+  width: clamp(150px, 17.4vw, 250px);
 }
 .portrait img {
   object-fit: cover;
